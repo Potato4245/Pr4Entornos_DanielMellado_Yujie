@@ -12,72 +12,142 @@ import java.util.ArrayList;
  */
 public class Cajero {
 
-    String n;
-    int c;
-    double t;
-    ArrayList<Producto> ps;
+    private String nombreCajero;
+    private int contadorTickets;
+    private double totalFacturado;
+    private ArrayList<Producto> listaProductos;
 
     public Cajero(String n) {
-        this.n = n;
-        this.c = 0;
-        this.t = 0;
-        this.ps = new ArrayList<>();
+        this.nombreCajero = n;
+        this.contadorTickets = 0;
+        this.totalFacturado = 0;
+        this.listaProductos = new ArrayList<>();
     }
 
-    public void ANADIRPRODUCTO(Producto p) {
-        ps.add(p);
+    public void añadirProducto(Producto producto) {
+        getListaProductos().add(producto);
     }
 
-    public void eliminarProDUCTO(Producto p) {
-        ps.remove(p);
+    public void eliminarProducto(Producto producto) {
+        getListaProductos().remove(producto);
     }
 
     public void cobrar() {
-        double subt = 0;
-        for (Producto p : ps) {
-            subt = subt + p.calcularImporte();
-        }
-        double iva = subt * 0.21;
-        double tot = subt + iva;
+        double subtotal = 0;
+        subtotal = calcularSubtotal(subtotal);
+        double iva = subtotal * PORCENTAJE_IVA;
+        double total = subtotal + iva;
 
+        imprimirTicket(subtotal, iva, total);
+
+        actualizarDatosCaja(total);
+    }
+
+    private void actualizarDatosCaja(double total) {
+        setContadorTickets(getContadorTickets() + 1);
+        setTotalFacturado(getTotalFacturado() + total);
+        getListaProductos().clear();
+    }
+
+    private void imprimirTicket(double subtotal, double iva, double total) {
         System.out.println("===== TICKET =====");
-        System.out.println("Cajero: " + n);
-        for (Producto p : ps) {
+        System.out.println("Cajero: " + getNombreCajero());
+        for (Producto p : getListaProductos()) {
             System.out.println(p.getNombre() + " x" + p.getCantidad()
                     + " = " + String.format("%.2f", p.calcularImporte()) + " EUR");
         }
         System.out.println("------------------");
-        System.out.println("Subtotal: " + String.format("%.2f", subt) + " EUR");
+        System.out.println("Subtotal: " + String.format("%.2f", subtotal) + " EUR");
         System.out.println("IVA (21%): " + String.format("%.2f", iva) + " EUR");
-        System.out.println("TOTAL: " + String.format("%.2f", tot) + " EUR");
+        System.out.println("TOTAL: " + String.format("%.2f", total) + " EUR");
         System.out.println("==================");
-
-        c = c + 1;
-        t = t + tot;
-        ps.clear();
     }
 
+    private double calcularSubtotal(double subtotal) {
+        for (Producto p : getListaProductos()) {
+            subtotal = subtotal + p.calcularImporte();
+        }
+        return subtotal;
+    }
+    private static final double PORCENTAJE_IVA = 0.21;
+
     public void cierreCaja() {
-        double ivaRec = t - (t / (1 + 0.21));
+        double ivaRecaudado = getTotalFacturado() - (getTotalFacturado() / (1 + PORCENTAJE_IVA));
 
         System.out.println("===== CIERRE DE CAJA =====");
-        System.out.println("Cajero: " + n);
+        System.out.println("Cajero: " + getNombreCajero());
         System.out.println("--------------------------");
-        System.out.println("Tickets emitidos: " + c);
-        System.out.println("Total facturado:  " + String.format("%.2f", t) + " EUR");
-        System.out.println("IVA recaudado:    " + String.format("%.2f", ivaRec) + " EUR");
+        System.out.println("Tickets emitidos: " + getContadorTickets());
+        System.out.println("Total facturado:  " + String.format("%.2f", getTotalFacturado()) + " EUR");
+        System.out.println("IVA recaudado:    " + String.format("%.2f", ivaRecaudado) + " EUR");
         System.out.println("==========================");
     }
 
     public boolean ticketVacio() {
-        return ps.isEmpty();
+        return getListaProductos().isEmpty();
     }
 
     public int getTicketsEmitidos() {
-        return c;
+        return getContadorTickets();
     }
 
     public double getTotalDia() {
-        return t;
+        return getTotalFacturado();
+    }
+
+    /**
+     * @return the nombreCajero
+     */
+    public String getNombreCajero() {
+        return nombreCajero;
+    }
+
+    /**
+     * @param nombreCajero the nombreCajero to set
+     */
+    public void setNombreCajero(String nombreCajero) {
+        this.nombreCajero = nombreCajero;
+    }
+
+    /**
+     * @return the contadorTickets
+     */
+    public int getContadorTickets() {
+        return contadorTickets;
+    }
+
+    /**
+     * @param contadorTickets the contadorTickets to set
+     */
+    public void setContadorTickets(int contadorTickets) {
+        this.contadorTickets = contadorTickets;
+    }
+
+    /**
+     * @return the totalFacturado
+     */
+    public double getTotalFacturado() {
+        return totalFacturado;
+    }
+
+    /**
+     * @param totalFacturado the totalFacturado to set
+     */
+    public void setTotalFacturado(double totalFacturado) {
+        this.totalFacturado = totalFacturado;
+    }
+
+    /**
+     * @return the listaProductos
+     */
+    public ArrayList<Producto> getListaProductos() {
+        return listaProductos;
+    }
+
+    /**
+     * @param listaProductos the listaProductos to set
+     */
+    public void setListaProductos(ArrayList<Producto> listaProductos) {
+        this.listaProductos = listaProductos;
     }
 }
